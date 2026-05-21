@@ -1,0 +1,161 @@
+{
+  "arquivo": "training/resultados_6656.json",
+  "n_itens": 6656,
+  "execution_accuracy_pct": 87.74,
+  "acertos": 5840,
+  "erros_total": 816,
+  "ic_95_wilson_pct": [
+    86.93,
+    88.51
+  ],
+  "breakdown_expected_outcome": {
+    "numeric": {
+      "acertos": 5815,
+      "total": 6456,
+      "pct": 90.07
+    },
+    "multi_turn": {
+      "acertos": 25,
+      "total": 200,
+      "pct": 12.5
+    }
+  },
+  "breakdown_nivel": {
+    "agregacao": {
+      "acertos": 4965,
+      "total": 5427,
+      "pct": 91.49
+    },
+    "simples": {
+      "acertos": 742,
+      "total": 879,
+      "pct": 84.41
+    },
+    "complexo": {
+      "acertos": 51,
+      "total": 250,
+      "pct": 20.4
+    },
+    "comparativo": {
+      "acertos": 82,
+      "total": 100,
+      "pct": 82.0
+    }
+  },
+  "top_tipos_com_mais_erros": [
+    {
+      "tipo": "sum_totalPago_credor_month",
+      "erros": 179
+    },
+    {
+      "tipo": "ambiguous_paoe_totalPago_year",
+      "erros": 130
+    },
+    {
+      "tipo": "sum_totalLiquidado_orgao_month",
+      "erros": 77
+    },
+    {
+      "tipo": "sum_totalPago_credor_year",
+      "erros": 68
+    },
+    {
+      "tipo": "sum_totalPago_paoe_month",
+      "erros": 66
+    },
+    {
+      "tipo": "sum_totalPago_fonte_month",
+      "erros": 59
+    },
+    {
+      "tipo": "sum_totalLiquidado_orgao_year",
+      "erros": 46
+    },
+    {
+      "tipo": "ambiguous_orgao_totalPago_year",
+      "erros": 45
+    },
+    {
+      "tipo": "sum_totalPago_paoe_year",
+      "erros": 33
+    },
+    {
+      "tipo": "sum_totalPago_fonte_year",
+      "erros": 28
+    }
+  ],
+  "menus_desambiguacao": {
+    "menus_total": 220,
+    "menus_in_numeric": 220,
+    "wrong_menus_in_numeric": 220
+  },
+  "entity_resolution": {
+    "status_counts": {
+      "ok": 6209,
+      "not_found": 160,
+      "ambiguous": 220
+    },
+    "method_counts": {
+      "raw_exact": 4637,
+      "tfidf_low_score": 160,
+      "norm_exact": 867,
+      "tfidf_auto_pick": 86,
+      "tfidf_high_pick": 328,
+      "multicolumn_disambiguate": 220,
+      "global_fallback -> descUnidadeOrcamentaria": 28,
+      "global_fallback -> razaoSocialCredor": 151,
+      "global_fallback -> descricaoFuncao": 50,
+      "alias_map": 31,
+      "global_fallback -> dsNaturezaDespesa": 23,
+      "global_fallback -> paoe": 3,
+      "global_fallback -> fonteRecurso": 4,
+      "tfidf_single_candidate": 1
+    },
+    "wrong_status_counts": {
+      "not_found": 160,
+      "ok": 369,
+      "ambiguous": 220
+    },
+    "wrong_ambiguous": 220,
+    "wrong_not_found": 160,
+    "ambiguous_total_matches_1": 1,
+    "ambiguous_bestscore_ge_09": 18,
+    "ambiguous_bestscore_eq_10": 0
+  },
+  "latencia": {
+    "media": 4.9422,
+    "mediana": 5.15,
+    "p95": 6.09,
+    "min": 0.02,
+    "max": 51.3
+  },
+  "tests": {
+    "scipy_available": true,
+    "binomial_p_greater_080": 0.0,
+    "chi2_accuracy_by_level": {
+      "chi2": 1136.8633724337028,
+      "p": 3.6595783042385075e-246,
+      "gl": 3,
+      "niveis": [
+        "agregacao",
+        "comparativo",
+        "complexo",
+        "simples"
+      ]
+    },
+    "kruskal_latency_by_level": {
+      "H": 53.939399559298856,
+      "p": 1.1559526051279336e-11,
+      "niveis": [
+        "agregacao",
+        "comparativo",
+        "complexo",
+        "simples"
+      ]
+    },
+    "spearman_complexity_latency": {
+      "rho": -0.07509106844311914,
+      "p": 8.582407968835803e-10
+    }
+  }
+}

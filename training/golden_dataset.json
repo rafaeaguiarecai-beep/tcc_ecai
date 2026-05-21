@@ -1,0 +1,110 @@
+[
+  {
+    "id": 1,
+    "nivel": "simples",
+    "pergunta": "Qual o total pago pelo estado em 2025?",
+    "codigo_esperado": "df['totalPago'].sum()"
+  },
+  {
+    "id": 2,
+    "nivel": "simples",
+    "pergunta": "Quantos órgãos diferentes existem nos dados?",
+    "codigo_esperado": "df['descUnidadeOrcamentaria'].nunique()"
+  },
+  {
+    "id": 3,
+    "nivel": "simples",
+    "pergunta": "Qual o valor total empenhado?",
+    "codigo_esperado": "df['totalEmpenhado'].sum()"
+  },
+  {
+    "id": 4,
+    "nivel": "simples",
+    "pergunta": "Qual o valor total liquidado?",
+    "codigo_esperado": "df['totalLiquidado'].sum()"
+  },
+  {
+    "id": 5,
+    "nivel": "simples",
+    "pergunta": "Quantos registros existem no total?",
+    "codigo_esperado": "len(df)"
+  },
+  {
+    "id": 6,
+    "nivel": "agregacao",
+    "pergunta": "Quais os 5 órgãos com maior valor pago?",
+    "codigo_esperado": "df.groupby('descUnidadeOrcamentaria')['totalPago'].sum().nlargest(5)"
+  },
+  {
+    "id": 7,
+    "nivel": "agregacao",
+    "pergunta": "Qual o total gasto por função (área)?",
+    "codigo_esperado": "df.groupby('descricaoFuncao')['totalPago'].sum().sort_values(ascending=False)"
+  },
+  {
+    "id": 8,
+    "nivel": "agregacao",
+    "pergunta": "Quanto foi pago na área de Saúde?",
+    "codigo_esperado": "df[df['descricaoFuncao'].str.contains('Saúde', case=False, na=False)]['totalPago'].sum()"
+  },
+  {
+    "id": 9,
+    "nivel": "agregacao",
+    "pergunta": "Quanto foi pago na área de Educação?",
+    "codigo_esperado": "df[df['descricaoFuncao'].str.contains('Educação', case=False, na=False)]['totalPago'].sum()"
+  },
+  {
+    "id": 10,
+    "nivel": "agregacao",
+    "pergunta": "Qual o total liquidado por fonte de recurso?",
+    "codigo_esperado": "df.groupby('fonteRecurso')['totalLiquidado'].sum().sort_values(ascending=False)"
+  },
+  {
+    "id": 11,
+    "nivel": "comparativo",
+    "pergunta": "Qual a diferença entre o valor empenhado e o valor pago total?",
+    "codigo_esperado": "df['totalEmpenhado'].sum() - df['totalPago'].sum()"
+  },
+  {
+    "id": 12,
+    "nivel": "comparativo",
+    "pergunta": "Quais os 10 programas com maior valor empenhado?",
+    "codigo_esperado": "df.groupby('paoe')['totalEmpenhado'].sum().nlargest(10)"
+  },
+  {
+    "id": 13,
+    "nivel": "comparativo",
+    "pergunta": "Qual o percentual do valor pago em relação ao empenhado?",
+    "codigo_esperado": "(df['totalPago'].sum() / df['totalEmpenhado'].sum()) * 100"
+  },
+  {
+    "id": 14,
+    "nivel": "comparativo",
+    "pergunta": "Quais funções tiveram maior execução orçamentária?",
+    "codigo_esperado": "df.groupby('descricaoFuncao')['totalPago'].sum().sort_values(ascending=False)"
+  },
+  {
+    "id": 15,
+    "nivel": "complexo",
+    "pergunta": "Quais órgãos têm mais de 20% do valor empenhado ainda não pago?",
+    "codigo_esperado": "g = df.groupby('descUnidadeOrcamentaria')[['totalEmpenhado','totalPago']].sum(); g[((g['totalEmpenhado']-g['totalPago'])/g['totalEmpenhado'])>0.2]"
+  },
+  {
+    "id": 16,
+    "nivel": "complexo",
+    "pergunta": "Quais os 5 maiores credores por valor pago?",
+    "codigo_esperado": "df.groupby('razaoSocialCredor')['totalPago'].sum().nlargest(5)"
+  },
+  {
+    "id": 17,
+    "nivel": "complexo",
+    "pergunta": "Qual o total pago por mês em 2025?",
+    "codigo_esperado": "df[df['codExercicio']==2025].groupby('mesEmpenho')['totalPago'].sum().sort_index()"
+  },
+  {
+    "id": 18,
+    "nivel": "complexo",
+    "pergunta": "Quais naturezas de despesa tiveram maior gasto?",
+    "codigo_esperado": "df.groupby('dsNaturezaDespesa')['totalPago'].sum().nlargest(10)"
+  }
+]

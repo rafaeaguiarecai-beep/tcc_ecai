@@ -1,0 +1,218 @@
+"""
+SCRIPT 4 — Análise Estatística
+Gera todos os testes e tabelas para o artigo científico.
+Execução: python avaliacao/analise_estatistica.py
+"""
+
+import json
+import math
+import numpy as np
+from scipy import stats
+from collections import Counter
+
+
+# ════════════════════════════════════════════════════════════════
+# ENCODER para tipos numpy (evita erro no json.dump)
+# ════════════════════════════════════════════════════════════════
+class JSONEncoder(json.JSONEncoder):
+    def default(self, obj):
+        if isinstance(obj, (np.integer,)):
+            return int(obj)
+        if isinstance(obj, (np.floating,)):
+            return float(obj)
+        if isinstance(obj, (np.bool_,)):
+            return bool(obj)
+        if isinstance(obj, (np.ndarray,)):
+            return obj.tolist()
+        return super().default(obj)
+
+
+# ════════════════════════════════════════════════════════════════
+# CARREGA RESULTADOS
+# ════════════════════════════════════════════════════════════════
+with open("training/resultados_100.json", "r", encoding="utf-8") as f:
+    resultados = json.load(f)
+
+n        = len(resultados)
+acertos  = [r for r in resultados if r["acertou"]]
+erros    = sum(1 for r in resultados if r["erro_execucao"])
+k        = len(acertos)
+latencias = [r["latencia_segundos"] for r in resultados]
+
+print("=" * 60)
+print("   RELATÓRIO DE ANÁLISE ESTATÍSTICA")
+print("   Chatbot Transparência Roraima — DeepSeek")
+print("=" * 60)
+
+# ─────────────────────────────────────────────
+# 1. EXECUTION ACCURACY (EX)
+# ─────────────────────────────────────────────
+ex = k / n * 100
+
+# Intervalo de Wilson (IC 95%)
+z = 1.96
+p_hat = k / n
+denom = 1 + z**2 / n
+centro = p_hat + z**2 / (2 * n)
+margem = z * math.sqrt(p_hat * (1 - p_hat) / n + z**2 / (4 * n**2))
+ic_low  = (centro - margem) / denom
+ic_high = (centro + margem) / denom
+
+print(f"\n📊 1. EXECUTION ACCURACY (EX)")
+print(f"   Acertos: {k}/{n} = {ex:.1f}%")
+print(f"   IC 95% (Wilson): [{ic_low*100:.1f}%, {ic_high*100:.1f}%]")
+
+# ─────────────────────────────────────────────
+# 2. TESTE BINOMIAL (H0: acurácia ≤ 80%)
+# ─────────────────────────────────────────────
+p_valor_bin = stats.binomtest(k, n, p=0.80, alternative='greater').pvalue
+
+print(f"\n📊 2. TESTE BINOMIAL (H0: acurácia ≤ 80%)")
+print(f"   Acertos: {k}/{n} | p-valor: {p_valor_bin:.4f}")
+if p_valor_bin < 0.05:
+    print(f"   ✅ Rejeita H0 — acurácia comprovadamente > 80%")
+else:
+    print(f"   ❌ Não rejeita H0 — acurácia não comprovadamente > 80%")
+
+# ─────────────────────────────────────────────
+# 3. ACURÁCIA POR NÍVEL
+# ─────────────────────────────────────────────
+niveis = ["simples", "agregacao", "comparativo", "complexo"]
+acertos_por_nivel = {}
+
+print(f"\n📊 3. ACURÁCIA POR NÍVEL DE COMPLEXIDADE")
+for nivel in niveis:
+    grupo = [r for r in resultados if r["nivel"] == nivel]
+    ac    = sum(1 for r in grupo if r["acertou"])
+    tot   = len(grupo)
+    pct   = ac / tot * 100 if tot > 0 else 0
+    acertos_por_nivel[nivel] = (ac, tot)
+    print(f"   {nivel.upper():<14}: {ac}/{tot} = {pct:.1f}%")
+
+# ─────────────────────────────────────────────
+# 4. TESTE QUI-QUADRADO
+# ─────────────────────────────────────────────
+observados = []
+for nivel in niveis:
+    ac, tot = acertos_por_nivel[nivel]
+    observados.extend([ac, tot - ac])
+
+esperados = [n / len(niveis) * (k / n)] * len(niveis) + [n / len(niveis) * (1 - k / n)] * len(niveis)
+
+tabela = np.array([
+    [acertos_por_nivel[nv][0] for nv in niveis],
+    [acertos_por_nivel[nv][1] - acertos_por_nivel[nv][0] for nv in niveis]
+])
+chi2, p_chi2, dof, _ = stats.chi2_contingency(tabela)
+
+print(f"\n📊 4. TESTE QUI-QUADRADO (acurácia igual entre níveis?)")
+print(f"   χ² = {chi2:.4f} | gl = {dof} | p-valor = {p_chi2:.4f}")
+if p_chi2 < 0.05:
+    print(f"   ✅ Diferença significativa entre níveis (α=0.05)")
+else:
+    print(f"   ❌ Sem diferença significativa entre níveis (α=0.05)")
+
+# ─────────────────────────────────────────────
+# 5. ANÁLISE DE LATÊNCIA
+# ─────────────────────────────────────────────
+lat_arr = np.array(latencias)
+print(f"\n📊 5. ANÁLISE DE LATÊNCIA (segundos)")
+print(f"   Média:   {np.mean(lat_arr):.2f}s")
+print(f"   Mediana: {np.median(lat_arr):.2f}s")
+print(f"   Desvio:  {np.std(lat_arr):.2f}s")
+print(f"   Mín:     {np.min(lat_arr):.2f}s")
+print(f"   Máx:     {np.max(lat_arr):.2f}s")
+
+# ─────────────────────────────────────────────
+# 6. KRUSKAL-WALLIS (latência por nível)
+# ─────────────────────────────────────────────
+grupos_lat = [
+    [r["latencia_segundos"] for r in resultados if r["nivel"] == nv]
+    for nv in niveis
+]
+stat_kw, p_kw = stats.kruskal(*grupos_lat)
+
+print(f"\n📊 6. KRUSKAL-WALLIS (latência difere entre níveis?)")
+print(f"   H = {stat_kw:.4f} | p-valor = {p_kw:.4f}")
+if p_kw < 0.05:
+    print(f"   ✅ Latência difere significativamente entre níveis (α=0.05)")
+else:
+    print(f"   ❌ Sem diferença significativa de latência entre níveis")
+
+# ─────────────────────────────────────────────
+# 7. CORRELAÇÃO DE SPEARMAN (complexidade vs latência)
+# ─────────────────────────────────────────────
+nivel_num = {"simples": 1, "agregacao": 2, "comparativo": 3, "complexo": 4}
+complexidade = [nivel_num[r["nivel"]] for r in resultados]
+rho, p_rho = stats.spearmanr(complexidade, latencias)
+
+print(f"\n📊 7. CORRELAÇÃO DE SPEARMAN (complexidade vs latência)")
+print(f"   ρ = {rho:.4f} | p-valor = {p_rho:.4f}")
+if p_rho < 0.05:
+    print(f"   ✅ Correlação significativa: maior complexidade → maior latência")
+else:
+    print(f"   ❌ Sem correlação significativa")
+
+# ─────────────────────────────────────────────
+# 8. TAXA DE ERRO DE EXECUÇÃO
+# ─────────────────────────────────────────────
+erros_por_tipo = Counter(
+    r["tipo"] for r in resultados if not r["acertou"]
+)
+print(f"\n📊 8. TAXA DE ERRO DE EXECUÇÃO")
+print(f"   Erros de execução: {erros}/{n} = {erros/n*100:.0f}%")
+print(f"   Tipos com mais erros:")
+for tipo, qtd in erros_por_tipo.most_common(5):
+    print(f"     {tipo}: {qtd} erros")
+
+# ════════════════════════════════════════════════════════════════
+# SALVA RELATÓRIO JSON
+# ════════════════════════════════════════════════════════════════
+relatorio = {
+    "execution_accuracy": round(float(ex), 2),
+    "acertos": int(k),
+    "total": int(n),
+    "ic_95_wilson": [round(ic_low * 100, 2), round(ic_high * 100, 2)],
+    "teste_binomial": {
+        "p_valor": round(float(p_valor_bin), 4),
+        "rejeita_h0": bool(p_valor_bin < 0.05)
+    },
+    "acuracia_por_nivel": {
+        nivel: {
+            "acertos": int(v[0]),
+            "total": int(v[1]),
+            "percentual": round(v[0] / v[1] * 100, 1)
+        }
+        for nivel, v in acertos_por_nivel.items()
+    },
+    "qui_quadrado": {
+        "chi2": round(float(chi2), 4),
+        "p_valor": round(float(p_chi2), 4),
+        "gl": int(dof)
+    },
+    "latencia": {
+        "media": round(float(np.mean(lat_arr)), 2),
+        "mediana": round(float(np.median(lat_arr)), 2),
+        "desvio_padrao": round(float(np.std(lat_arr)), 2),
+        "min": round(float(np.min(lat_arr)), 2),
+        "max": round(float(np.max(lat_arr)), 2)
+    },
+    "kruskal_wallis": {
+        "H": round(float(stat_kw), 4),
+        "p_valor": round(float(p_kw), 4)
+    },
+    "spearman": {
+        "rho": round(float(rho), 4),
+        "p_valor": round(float(p_rho), 4)
+    },
+    "taxa_erro_execucao": round(float(erros / n * 100), 1)
+}
+
+import os
+os.makedirs("training", exist_ok=True)
+with open("training/relatorio_estatistico.json", "w", encoding="utf-8") as f:
+    json.dump(relatorio, f, ensure_ascii=False, indent=2, cls=JSONEncoder)
+
+print("\n" + "=" * 60)
+print("✅ Relatório salvo em: training/relatorio_estatistico.json")
+print("=" * 60)

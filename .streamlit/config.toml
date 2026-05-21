@@ -1,0 +1,16 @@
+[theme]
+# Cor de destaque (botões, ícones e linhas ativas). 
+# Você pode trocar este hexadecimal pelo azul exato da UFRR.
+primaryColor = "#2E86C1" 
+
+# Cor de fundo da área principal de conversa (Branco limpo)
+backgroundColor = "#FFFFFF" 
+
+# Cor de fundo da barra lateral esquerda (Painel Escuro)
+secondaryBackgroundColor = "#262730" 
+
+# Cor do texto padrão da área branca
+textColor = "#222222" 
+
+# Fonte limpa e moderna
+font = "sans serif"
